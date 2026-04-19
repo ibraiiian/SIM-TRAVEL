@@ -7,10 +7,14 @@ use App\Models\Jadwal;
 use App\Models\Pemesanan;
 use App\Models\DetailPemesanan;
 use App\Models\Pembayaran;
-use App\Models\Pembayaran;
+use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Notifications\PemesananBaruNotification;
+use App\Notifications\PemesananDikonfirmasiNotification;
+use App\Notifications\PemesananDibatalkanNotification;
 
 class PemesananController extends Controller
 {
@@ -136,7 +140,7 @@ class PemesananController extends Controller
                 return back()->with('error', 'Sisa kursi tidak mencukupi untuk jumlah penumpang.')->withInput();
             }
 
-            // Double-check kursi
+            // Double-check kursi belum dipesan orang lain
             $kursiTerpesan = DetailPemesanan::whereHas('pemesanan', function($q) use ($jadwal) {
                 $q->where('jadwal_id', $jadwal->id)
                   ->whereIn('status', ['menunggu_pembayaran', 'terkonfirmasi', 'lunas', 'dibayar']);
@@ -164,7 +168,6 @@ class PemesananController extends Controller
 
             // Save details
             foreach ($request->kursi_ids as $index => $kursi_id) {
-                // In array, keys might be index, just access values
                 $penumpang = array_values($request->penumpang)[$index];
                 DetailPemesanan::create([
                     'pemesanan_id' => $pemesanan->id,
@@ -180,21 +183,15 @@ class PemesananController extends Controller
                 'pemesanan_id' => $pemesanan->id,
                 'jumlah' => $totalHarga,
                 'status' => 'pending',
-                'metode_pembayaran' => 'transfer', // default
+                'metode_pembayaran' => 'transfer',
             ]);
 
-            // Not using PemesananObserver for now since status isn't terkonfirmasi yet.
-            // Status is 'menunggu_pembayaran'. Seat reduction is done on 'terkonfirmasi'.
-            // Actually usually booking deducts seats immediately! 
-            // In Sim-Travel PemesananObserver handles it when it changes to 'terkonfirmasi'. 
-            // This means another person could book while waiting. 
-            // Better to decrease sisa_kursi immediately. But since Observer reduces when terkonfirmasi... 
-            // Wait, previous instructions for Observer: "Ketika status pemesanan berubah ke 'terkonfirmasi' -> kurangi jadwal->sisa_kursi"
-            // So sisa_kursi is only reduced when confirmed! This fits.
-            // But wait, what if two people order pending status? They would occupy the same seat... 
-            // Ah, the validation $kursiTerpesan already excludes 'menunggu_pembayaran' so no one else can pick the seat, EVEN THOUGH sisa_kursi is not reduced.
-
             DB::commit();
+
+            // Notify all admins about new booking
+            $pemesanan->load('user');
+            $admins = User::role(['super_admin', 'admin_operasional'])->get();
+            Notification::send($admins, new PemesananBaruNotification($pemesanan));
 
             return redirect()->route('pemesanan.show', $pemesanan->id)->with('success', 'Pemesanan berhasil dibuat, silahkan cek instruksi pembayaran.');
 
@@ -226,7 +223,7 @@ class PemesananController extends Controller
         try {
             DB::beginTransaction();
 
-            $pembayaran = call_user_func([$pemesanan, 'pembayaran']);
+            $pembayaran = $pemesanan->pembayaran;
             if (!$pembayaran) {
                 $pembayaran = Pembayaran::create([
                     'pemesanan_id' => $pemesanan->id,
@@ -250,6 +247,9 @@ class PemesananController extends Controller
             $pemesanan->update(['status' => 'terkonfirmasi']);
 
             DB::commit();
+
+            // Notify pelanggan bahwa pesanan dikonfirmasi
+            $pemesanan->user->notify(new PemesananDikonfirmasiNotification($pemesanan));
 
             return redirect()->back()->with('success', 'Pemesanan berhasil dikonfirmasi.');
         } catch (\Exception $e) {
@@ -279,9 +279,11 @@ class PemesananController extends Controller
         try {
             DB::beginTransaction();
 
+            $alasan = $request->catatan_pembatalan ?? 'Dibatalkan oleh Pelanggan';
+
             $pemesanan->update([
                 'status' => 'dibatalkan',
-                'catatan_pembatalan' => $request->catatan_pembatalan ?? 'Dibatalkan oleh Pelanggan'
+                'catatan_pembatalan' => $alasan,
             ]);
 
             // Jika ada pembayaran, opsional ditandai gagal/refund sesuai kebutuhan.
@@ -292,6 +294,11 @@ class PemesananController extends Controller
             }
 
             DB::commit();
+
+            // Notify pelanggan jika admin yang membatalkan
+            if ($isAdmin && $pemesanan->user_id !== auth()->id()) {
+                $pemesanan->user->notify(new PemesananDibatalkanNotification($pemesanan, $alasan));
+            }
 
             return redirect()->back()->with('success', 'Pemesanan telah dibatalkan.');
         } catch (\Exception $e) {
