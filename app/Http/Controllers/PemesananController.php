@@ -12,6 +12,55 @@ use Illuminate\Support\Facades\DB;
 
 class PemesananController extends Controller
 {
+    public function index(Request $request)
+    {
+        $query = Pemesanan::with(['user', 'jadwal.rute', 'jadwal.armada']);
+
+        // Filter for regular users
+        if (!auth()->user()->hasRole(['super_admin', 'admin_operasional'])) {
+            $query->where('user_id', auth()->id());
+        }
+
+        // Apply filters
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('tanggal_dari') && $request->filled('tanggal_sampai')) {
+            $query->whereBetween('created_at', [
+                $request->tanggal_dari . ' 00:00:00', 
+                $request->tanggal_sampai . ' 23:59:59'
+            ]);
+        }
+
+        if ($request->filled('q')) {
+            $query->where(function($q) use ($request) {
+                $q->where('no_booking', 'like', '%' . $request->q . '%')
+                  ->orWhereHas('user', function($q2) use ($request) {
+                      $q2->where('name', 'like', '%' . $request->q . '%');
+                  });
+            });
+        }
+
+        $pemesanans = $query->latest()->paginate(15);
+        $pemesanans->appends($request->all());
+
+        // Clone base query without filters for stats
+        $baseQuery = Pemesanan::query();
+        if (!auth()->user()->hasRole(['super_admin', 'admin_operasional'])) {
+            $baseQuery->where('user_id', auth()->id());
+        }
+
+        $stats = [
+            'total' => (clone $baseQuery)->count(),
+            'menunggu' => (clone $baseQuery)->where('status', 'menunggu_pembayaran')->count(),
+            'terkonfirmasi' => (clone $baseQuery)->whereIn('status', ['terkonfirmasi', 'lunas'])->count(),
+            'dibatalkan' => (clone $baseQuery)->where('status', 'dibatalkan')->count(),
+        ];
+
+        return view('pemesanan.index', compact('pemesanans', 'stats'));
+    }
+
     public function search(Request $request)
     {
         $kota_asal = $request->input('kota_asal');
@@ -155,7 +204,97 @@ class PemesananController extends Controller
 
     public function show(Pemesanan $pemesanan)
     {
+        // Auth check: Is own booking or is admin?
+        if ($pemesanan->user_id !== auth()->id() && !auth()->user()->hasRole(['super_admin', 'admin_operasional'])) {
+            return redirect()->route('dashboard')->with('error', 'Akses ke pemesanan ini ditolak.');
+        }
+
         $pemesanan->load(['jadwal.rute', 'jadwal.armada', 'detailPemesanans.kursi', 'pembayaran']);
         return view('pemesanan.show', compact('pemesanan'));
+    }
+
+    public function konfirmasi(Request $request, Pemesanan $pemesanan)
+    {
+        $request->validate([
+            'metode_pembayaran' => 'required|string|max:50',
+            'bukti_pembayaran' => 'nullable|image|max:2048',
+            'jumlah_bayar' => 'required|numeric',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $pembayaran = call_user_func([$pemesanan, 'pembayaran']);
+            if (!$pembayaran) {
+                $pembayaran = Pembayaran::create([
+                    'pemesanan_id' => $pemesanan->id,
+                    'status' => 'pending',
+                    'jumlah' => $pemesanan->total_harga
+                ]);
+            }
+
+            if ($request->hasFile('bukti_pembayaran')) {
+                $path = $request->file('bukti_pembayaran')->store('public/pembayaran');
+                $pembayaran->bukti_pembayaran = $path;
+            }
+
+            $pembayaran->metode_pembayaran = $request->metode_pembayaran;
+            $pembayaran->jumlah = $request->jumlah_bayar;
+            $pembayaran->status = 'lunas';
+            $pembayaran->tanggal_bayar = now();
+            $pembayaran->save();
+
+            // Status ganti terkonfirmasi, Observer secara otomatis melacak seats
+            $pemesanan->update(['status' => 'terkonfirmasi']);
+
+            DB::commit();
+
+            return redirect()->back()->with('success', 'Pemesanan berhasil dikonfirmasi.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal memproses konfirmasi: ' . $e->getMessage());
+        }
+    }
+
+    public function batal(Request $request, Pemesanan $pemesanan)
+    {
+        $isAdmin = auth()->user()->hasRole(['super_admin', 'admin_operasional']);
+        
+        // Pelanggan hanya bisa batalkan jika status menunggu
+        if (!$isAdmin) {
+            if ($pemesanan->user_id !== auth()->id()) {
+                return redirect()->back()->with('error', 'Tidak dapat membatalkan pesanan ini.');
+            }
+            if ($pemesanan->status !== 'menunggu_pembayaran') {
+                return redirect()->back()->with('error', 'Pesanan Anda ini sudah tidak bisa lagi dibatalkan secara manual melalui sistem.');
+            }
+        }
+
+        $request->validate([
+            'catatan_pembatalan' => $isAdmin ? 'required|string|max:255' : 'nullable|string|max:255',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $pemesanan->update([
+                'status' => 'dibatalkan',
+                'catatan_pembatalan' => $request->catatan_pembatalan ?? 'Dibatalkan oleh Pelanggan'
+            ]);
+
+            // Jika ada pembayaran, opsional ditandai gagal/refund sesuai kebutuhan.
+            if ($pemesanan->pembayaran) {
+                if ($pemesanan->pembayaran->status === 'pending') {
+                    $pemesanan->pembayaran->update(['status' => 'gagal']);
+                }
+            }
+
+            DB::commit();
+
+            return redirect()->back()->with('success', 'Pemesanan telah dibatalkan.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal membatalkan pesanan.');
+        }
     }
 }

@@ -17,11 +17,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Pemesanan
+    // Pemesanan (Dapat diakses user yang sudah login)
+    Route::get('/pemesanan', [App\Http\Controllers\PemesananController::class, 'index'])->name('pemesanan.index');
     Route::get('/pemesanan/cari', [App\Http\Controllers\PemesananController::class, 'search'])->name('pemesanan.cari');
     Route::get('/pemesanan/buat/{jadwal}', [App\Http\Controllers\PemesananController::class, 'create'])->name('pemesanan.create');
     Route::post('/pemesanan', [App\Http\Controllers\PemesananController::class, 'store'])->name('pemesanan.store');
     Route::get('/pemesanan/{pemesanan}', [App\Http\Controllers\PemesananController::class, 'show'])->name('pemesanan.show');
+    Route::put('/pemesanan/{pemesanan}/batal', [App\Http\Controllers\PemesananController::class, 'batal'])->name('pemesanan.batal');
 
     // Route untuk Admin (Super Admin & Admin Operasional)
     Route::middleware('role:super_admin,admin_operasional')->group(function () {
@@ -29,6 +31,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('armada', App\Http\Controllers\ArmadaController::class);
         Route::resource('jadwal', App\Http\Controllers\JadwalController::class)->except(['index', 'show']);
         Route::post('jadwal/{jadwal}/duplicate', [App\Http\Controllers\JadwalController::class, 'duplicate'])->name('jadwal.duplicate');
+        Route::put('/pemesanan/{pemesanan}/konfirmasi', [App\Http\Controllers\PemesananController::class, 'konfirmasi'])->name('pemesanan.konfirmasi');
     });
 
     // Route khusus Super Admin
