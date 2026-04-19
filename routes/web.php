@@ -24,6 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/pemesanan', [App\Http\Controllers\PemesananController::class, 'store'])->name('pemesanan.store');
     Route::get('/pemesanan/{pemesanan}', [App\Http\Controllers\PemesananController::class, 'show'])->name('pemesanan.show');
     Route::put('/pemesanan/{pemesanan}/batal', [App\Http\Controllers\PemesananController::class, 'batal'])->name('pemesanan.batal');
+    Route::get('/pemesanan/{pemesanan}/tiket', [App\Http\Controllers\PemesananController::class, 'tiket'])->name('pemesanan.tiket');
 
     // Route untuk Admin (Super Admin & Admin Operasional)
     Route::middleware('role:super_admin,admin_operasional')->group(function () {

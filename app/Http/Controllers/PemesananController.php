@@ -7,8 +7,10 @@ use App\Models\Jadwal;
 use App\Models\Pemesanan;
 use App\Models\DetailPemesanan;
 use App\Models\Pembayaran;
+use App\Models\Pembayaran;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PemesananController extends Controller
 {
@@ -296,5 +298,23 @@ class PemesananController extends Controller
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal membatalkan pesanan.');
         }
+    }
+
+    public function tiket(Pemesanan $pemesanan)
+    {
+        // Auth check: Is own booking or is admin?
+        if ($pemesanan->user_id !== auth()->id() && !auth()->user()->hasRole(['super_admin', 'admin_operasional'])) {
+            return redirect()->route('dashboard')->with('error', 'Akses ke pemesanan ini ditolak.');
+        }
+
+        if ($pemesanan->status !== 'terkonfirmasi') {
+            return redirect()->back()->with('error', 'Tiket hanya dapat diunduh untuk pesanan yang telah terkonfirmasi.');
+        }
+
+        $pemesanan->load(['jadwal.rute', 'jadwal.armada', 'detailPemesanans.kursi', 'pembayaran', 'user']);
+
+        $pdf = Pdf::loadView('pemesanan.tiket-pdf', compact('pemesanan'));
+        
+        return $pdf->download("Tiket-{$pemesanan->no_booking}.pdf");
     }
 }

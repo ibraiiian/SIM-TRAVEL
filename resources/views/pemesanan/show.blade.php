@@ -19,10 +19,10 @@
         </div>
         
         @if($pemesanan->status === 'terkonfirmasi')
-            <button onclick="window.print()" class="mt-4 md:mt-0 flex items-center gap-2 bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-3 rounded-lg font-label font-medium hover:opacity-90 transition-opacity shadow-sm">
+            <a href="{{ route('pemesanan.tiket', $pemesanan->id) }}" target="_blank" class="mt-4 md:mt-0 flex items-center gap-2 bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-3 rounded-lg font-label font-medium hover:opacity-90 transition-opacity shadow-sm">
                 <span class="material-symbols-outlined text-sm">print</span>
                 Cetak Tiket / PDF
-            </button>
+            </a>
         @endif
     </div>
 
@@ -232,6 +232,16 @@
                     <span class="material-symbols-outlined text-[#C9A84C]">star</span>
                     Aksi & Manajamen
                 </h3>
+
+                @if($pemesanan->status === 'terkonfirmasi')
+                    <div class="mb-6 relative z-10">
+                        <a href="{{ route('pemesanan.tiket', $pemesanan->id) }}" target="_blank" class="w-full flex items-center justify-center gap-2 bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-4 rounded-lg font-label font-medium hover:opacity-90 transition-opacity shadow-lg shadow-primary/20">
+                            <span class="material-symbols-outlined">download</span>
+                            Download Tiket PDF
+                        </a>
+                        <p class="text-xs text-center text-on-surface-variant mt-4">Tiket elektronik sudah diterbitkan dan siap diunduh.</p>
+                    </div>
+                @endif
 
                 <!-- Admin Konfirmasi Form -->
                 @if(auth()->user()->hasRole(['super_admin', 'admin_operasional']) && $pemesanan->status === 'menunggu_pembayaran')
