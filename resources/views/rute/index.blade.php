@@ -23,7 +23,7 @@
         <span class="material-symbols-outlined text-[20px]">map</span>
         Daftar Rute
     </button>
-    <a href="#" class="pb-4 text-on-surface-variant font-medium border-b-2 border-transparent hover:text-primary transition-colors flex items-center gap-2 font-body text-sm">
+    <a href="{{ route('armada.index') }}" class="pb-4 text-on-surface-variant font-medium border-b-2 border-transparent hover:text-primary transition-colors flex items-center gap-2 font-body text-sm">
         <span class="material-symbols-outlined text-[20px]">directions_bus</span>
         Daftar Armada
     </a>

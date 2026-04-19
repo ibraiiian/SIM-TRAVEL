@@ -11,7 +11,6 @@ Route::get('/', function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/jadwal', [App\Http\Controllers\JadwalController::class, 'index'])->name('jadwal.index');
-    Route::get('/jadwal/{jadwal}', [App\Http\Controllers\JadwalController::class, 'show'])->name('jadwal.show');
 
     Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
@@ -57,6 +56,9 @@ Route::middleware('auth')->group(function () {
         Route::post('jadwal/{jadwal}/duplicate', [App\Http\Controllers\JadwalController::class, 'duplicate'])->name('jadwal.duplicate');
         Route::put('/pemesanan/{pemesanan}/konfirmasi', [App\Http\Controllers\PemesananController::class, 'konfirmasi'])->name('pemesanan.konfirmasi');
     });
+
+    // Jadwal show HARUS setelah resource agar /jadwal/create tidak tertangkap oleh {jadwal}
+    Route::get('/jadwal/{jadwal}', [App\Http\Controllers\JadwalController::class, 'show'])->name('jadwal.show');
 
     // Route khusus Super Admin
     Route::middleware('role:super_admin')->group(function () {
