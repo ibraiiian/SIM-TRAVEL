@@ -30,6 +30,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:super_admin,admin_operasional')->group(function () {
         Route::resource('rute', App\Http\Controllers\RuteController::class);
         Route::resource('armada', App\Http\Controllers\ArmadaController::class);
+
+        // Laporan Routes
+        Route::get('/laporan/pemesanan', [App\Http\Controllers\LaporanController::class, 'pemesanan'])->name('laporan.pemesanan');
+        Route::get('/laporan/pendapatan', [App\Http\Controllers\LaporanController::class, 'pendapatan'])->name('laporan.pendapatan');
+        Route::get('/laporan/export/excel', [App\Http\Controllers\LaporanController::class, 'exportExcel'])->name('laporan.export.excel');
+        Route::get('/laporan/export/pdf', [App\Http\Controllers\LaporanController::class, 'exportPdf'])->name('laporan.export.pdf');
         Route::resource('jadwal', App\Http\Controllers\JadwalController::class)->except(['index', 'show']);
         Route::post('jadwal/{jadwal}/duplicate', [App\Http\Controllers\JadwalController::class, 'duplicate'])->name('jadwal.duplicate');
         Route::put('/pemesanan/{pemesanan}/konfirmasi', [App\Http\Controllers\PemesananController::class, 'konfirmasi'])->name('pemesanan.konfirmasi');
