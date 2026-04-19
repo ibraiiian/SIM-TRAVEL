@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('rute', App\Http\Controllers\RuteController::class);
         Route::resource('armada', App\Http\Controllers\ArmadaController::class);
         Route::resource('jadwal', App\Http\Controllers\JadwalController::class)->except(['index', 'show']);
+        Route::post('jadwal/{jadwal}/duplicate', [App\Http\Controllers\JadwalController::class, 'duplicate'])->name('jadwal.duplicate');
     });
 
     // Route khusus Super Admin

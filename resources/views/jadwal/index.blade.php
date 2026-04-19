@@ -120,7 +120,14 @@
                             <a href="{{ route('jadwal.show', $jadwal->id) }}" class="p-2 rounded-lg text-secondary hover:bg-secondary-container transition-colors" title="Lihat Detail">
                                 <span class="material-symbols-outlined text-[20px]">visibility</span>
                             </a>
-                            @if(auth()->user()->hasRole(['super_admin', 'admin_operasional']) && !in_array($jadwal->status, ['dibatalkan', 'selesai']))
+                            @if(auth()->user()->hasRole(['super_admin', 'admin_operasional']))
+                            <form action="{{ route('jadwal.duplicate', $jadwal->id) }}" method="POST" onsubmit="return confirm('Duplikasi jadwal ini?');" class="inline-block">
+                                @csrf
+                                <button type="submit" class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-100 transition-colors" title="Duplikasi Jadwal">
+                                    <span class="material-symbols-outlined text-[20px]">content_copy</span>
+                                </button>
+                            </form>
+                            @if(!in_array($jadwal->status, ['dibatalkan', 'selesai']))
                             <a href="{{ route('jadwal.edit', $jadwal->id) }}" class="p-2 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Edit Jadwal">
                                 <span class="material-symbols-outlined text-[20px]">edit</span>
                             </a>

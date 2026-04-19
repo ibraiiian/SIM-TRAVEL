@@ -143,4 +143,16 @@ class JadwalController extends Controller
 
         return redirect()->route('jadwal.index')->with('success', 'Jadwal berhasil dibatalkan.');
     }
+
+    public function duplicate(Jadwal $jadwal)
+    {
+        $newJadwal = $jadwal->replicate();
+        $newJadwal->tanggal_berangkat = null;
+        $newJadwal->status = 'tersedia';
+        $newJadwal->sisa_kursi = $jadwal->armada->kapasitas;
+        $newJadwal->save();
+
+        return redirect()->route('jadwal.edit', $newJadwal->id)
+                         ->with('info', 'Jadwal berhasil diduplikasi. Silakan tentukan tanggal keberangkatan.');
+    }
 }
