@@ -5,7 +5,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
 
 Route::middleware('auth')->group(function () {
@@ -16,6 +16,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Notifikasi
+    Route::get('/notifikasi', function () {
+        $notifications = auth()->user()->notifications()->paginate(20);
+        return view('notifikasi.index', compact('notifications'));
+    })->name('notifikasi.index');
+
+    Route::get('/notifikasi/{id}/baca', function ($id) {
+        $notif = auth()->user()->notifications()->findOrFail($id);
+        $notif->markAsRead();
+        return redirect($notif->data['url'] ?? route('dashboard'));
+    })->name('notifikasi.baca');
+
+    Route::post('/notifikasi/baca-semua', function () {
+        auth()->user()->unreadNotifications->markAsRead();
+        return redirect()->back()->with('success', 'Semua notifikasi telah ditandai dibaca.');
+    })->name('notifikasi.baca.semua');
 
     // Pemesanan (Dapat diakses user yang sudah login)
     Route::get('/pemesanan', [App\Http\Controllers\PemesananController::class, 'index'])->name('pemesanan.index');
