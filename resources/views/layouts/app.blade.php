@@ -148,7 +148,7 @@
             </a>
 
             <!-- Laporan (admin saja) -->
-            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('laporan.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
+            <a href="{{ route('laporan.pemesanan') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('laporan.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
                 <span class="material-symbols-outlined">bar_chart</span>
                 <span class="font-medium text-sm">Laporan</span>
             </a>
@@ -156,7 +156,7 @@
 
             <!-- Kelola User (super_admin saja) -->
             @hasrole('super_admin')
-            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('user.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
+            <a href="{{ route('user.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('user.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
                 <span class="material-symbols-outlined">manage_accounts</span>
                 <span class="font-medium text-sm">Kelola User</span>
             </a>
