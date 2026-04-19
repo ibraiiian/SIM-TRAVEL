@@ -13,9 +13,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/jadwal', [App\Http\Controllers\JadwalController::class, 'index'])->name('jadwal.index');
     Route::get('/jadwal/{jadwal}', [App\Http\Controllers\JadwalController::class, 'show'])->name('jadwal.show');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Pemesanan
+    Route::get('/pemesanan/cari', [App\Http\Controllers\PemesananController::class, 'search'])->name('pemesanan.cari');
+    Route::get('/pemesanan/buat/{jadwal}', [App\Http\Controllers\PemesananController::class, 'create'])->name('pemesanan.create');
+    Route::post('/pemesanan', [App\Http\Controllers\PemesananController::class, 'store'])->name('pemesanan.store');
+    Route::get('/pemesanan/{pemesanan}', [App\Http\Controllers\PemesananController::class, 'show'])->name('pemesanan.show');
 
     // Route untuk Admin (Super Admin & Admin Operasional)
     Route::middleware('role:super_admin,admin_operasional')->group(function () {
