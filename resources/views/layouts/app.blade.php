@@ -4,7 +4,7 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'The Sanctuary') }}</title>
+    <title>{{ config('app.name', 'Sinar Gemilang Travel') }}</title>
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
@@ -97,7 +97,7 @@
         <!-- Logo -->
         <div class="flex items-center gap-2 mb-8 px-6 w-full">
             <span class="material-symbols-outlined text-3xl text-primary" style="font-variation-settings: 'FILL' 1;">eco</span>
-            <span class="font-headline text-xl text-primary">The Sanctuary</span>
+            <span class="font-headline text-xl text-primary">Sinar Gemilang</span>
         </div>
 
         <!-- Navigation Menu -->
@@ -165,7 +165,7 @@
 
         <!-- User Info & Logout -->
         <div class="w-full px-4 mt-auto border-t border-surface-variant pt-4">
-            <div class="flex items-center gap-3 px-4 py-2 mb-2">
+            <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 px-4 py-2 mb-2 rounded-lg hover:bg-surface-container transition-colors">
                 <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold uppercase">
                     {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
                 </div>
@@ -173,7 +173,7 @@
                     <span class="text-sm font-medium text-on-surface truncate">{{ Auth::user()->name ?? 'User' }}</span>
                     <span class="text-xs text-on-surface-variant truncate capitalize">{{ str_replace('_', ' ', Auth::user()->roles->pluck('name')->first() ?? 'Guest') }}</span>
                 </div>
-            </div>
+            </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="w-full flex items-center gap-3 px-4 py-2 text-error hover:bg-error-container rounded-lg transition-colors">
@@ -185,12 +185,92 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 flex flex-col h-full overflow-y-auto bg-surface relative">
-        <div class="p-8">
+    <main class="flex-1 flex flex-col h-full overflow-hidden bg-surface relative">
+        {{-- Top Notification Bar --}}
+        <div class="flex items-center justify-between px-8 py-3 bg-surface-container-lowest border-b border-surface-variant/50 flex-shrink-0">
+            <div class="text-sm text-on-surface-variant">
+                @yield('breadcrumb')
+            </div>
+            <div class="flex items-center gap-4">
+                {{-- Bell Notification --}}
+                @php
+                    $unreadNotifications = auth()->user()->unreadNotifications()->take(5)->get();
+                    $unreadCount = auth()->user()->unreadNotifications()->count();
+                @endphp
+                <div class="relative" id="notif-wrapper">
+                    <button onclick="document.getElementById('notif-dropdown').classList.toggle('hidden')" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors" id="notif-bell">
+                        <span class="material-symbols-outlined">notifications</span>
+                        @if($unreadCount > 0)
+                        <span class="absolute -top-0.5 -right-0.5 bg-error text-on-error min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[9px] font-bold px-1 shadow-sm animate-pulse">
+                            {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                        </span>
+                        @endif
+                    </button>
+
+                    {{-- Dropdown --}}
+                    <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-96 bg-surface-container-lowest rounded-xl shadow-2xl border border-surface-variant z-[999] overflow-hidden">
+                        <div class="px-4 py-3 border-b border-surface-variant bg-surface flex items-center justify-between">
+                            <span class="font-headline font-bold text-sm text-on-surface">Notifikasi</span>
+                            @if($unreadCount > 0)
+                            <form method="POST" action="{{ route('notifikasi.baca.semua') }}">
+                                @csrf
+                                <button type="submit" class="text-xs text-primary hover:underline font-medium">Tandai semua dibaca</button>
+                            </form>
+                            @endif
+                        </div>
+                        <div class="max-h-80 overflow-y-auto divide-y divide-surface-variant/50">
+                            @forelse($unreadNotifications as $notif)
+                            <a href="{{ route('notifikasi.baca', $notif->id) }}" class="flex gap-3 px-4 py-3 hover:bg-secondary-fixed/30 transition-colors bg-primary-fixed/5">
+                                <div class="w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center
+                                    {{ ($notif->data['tipe'] ?? '') === 'pemesanan_baru' ? 'bg-primary-container text-on-primary-container' : '' }}
+                                    {{ ($notif->data['tipe'] ?? '') === 'pemesanan_dikonfirmasi' ? 'bg-tertiary-fixed text-on-tertiary-fixed' : '' }}
+                                    {{ ($notif->data['tipe'] ?? '') === 'pemesanan_dibatalkan' ? 'bg-error-container text-on-error-container' : '' }}
+                                ">
+                                    <span class="material-symbols-outlined text-[18px]">{{ $notif->data['icon'] ?? 'info' }}</span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs text-on-surface leading-snug line-clamp-2">{{ $notif->data['pesan'] ?? '' }}</p>
+                                    <span class="text-[10px] text-on-surface-variant mt-1 block">{{ $notif->created_at->diffForHumans() }}</span>
+                                </div>
+                            </a>
+                            @empty
+                            <div class="px-4 py-8 text-center">
+                                <span class="material-symbols-outlined text-3xl text-outline-variant mb-2">notifications_off</span>
+                                <p class="text-sm text-on-surface-variant">Tidak ada notifikasi baru</p>
+                            </div>
+                            @endforelse
+                        </div>
+                        @if($unreadCount > 5)
+                        <div class="px-4 py-2.5 border-t border-surface-variant bg-surface text-center">
+                            <a href="{{ route('notifikasi.index') }}" class="text-xs text-primary font-medium hover:underline">Lihat semua ({{ $unreadCount }})</a>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Profile shortcut --}}
+                <a href="{{ route('profile.edit') }}" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Profil">
+                    <span class="material-symbols-outlined">account_circle</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-8">
             <x-alert />
             @yield('content')
         </div>
     </main>
+
+    {{-- Close dropdown when clicking outside --}}
+    <script>
+        document.addEventListener('click', function(e) {
+            const wrapper = document.getElementById('notif-wrapper');
+            const dropdown = document.getElementById('notif-dropdown');
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    </script>
 
     @stack('scripts')
 </body>
