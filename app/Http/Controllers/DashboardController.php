@@ -13,49 +13,45 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $today = Carbon::today();
+        $stats = [
+            'pemesanan_hari_ini' => Pemesanan::whereDate('created_at', today())->count(),
+            'pemesanan_bulan_ini' => Pemesanan::whereMonth('created_at', now()->month)->count(),
+            'pendapatan_bulan_ini' => Pemesanan::where('status','terkonfirmasi')
+                ->whereMonth('created_at', now()->month)->sum('total_harga'),
+            'jadwal_hari_ini' => Jadwal::whereDate('tanggal_berangkat', today())->count(),
+            'pemesanan_menunggu' => Pemesanan::whereIn('status', ['menunggu', 'menunggu_pembayaran'])->count(),
+        ];
+
+        // Data grafik: 30 hari terakhir
+        $trenPemesanan = Pemesanan::selectRaw('DATE(created_at) as tanggal, COUNT(*) as total')
+            ->where('created_at', '>=', now()->subDays(29)->startOfDay())
+            ->groupBy('tanggal')
+            ->orderBy('tanggal')
+            ->get()
+            ->keyBy('tanggal');
         
-        $totalPemesananHariIni = Pemesanan::whereDate('created_at', $today)->count();
-        
-        $totalPemesananBulanIni = Pemesanan::whereMonth('created_at', $today->month)
-                                           ->whereYear('created_at', $today->year)
-                                           ->count();
-                                           
-        $pendapatanBulanIni = Pemesanan::whereMonth('created_at', $today->month)
-                                       ->whereYear('created_at', $today->year)
-                                       ->where('status', 'terkonfirmasi')
-                                       ->sum('total_harga');
-                                       
-        $jadwalHariIni = Jadwal::with(['rute', 'armada'])
-                               ->whereDate('tanggal_berangkat', $today)
-                               ->get();
-                               
-        $rutePopuler = Rute::select('rutes.*', DB::raw('COUNT(pemesanans.id) as pemesanan_count'))
-                           ->join('jadwals', 'rutes.id', '=', 'jadwals.rute_id')
-                           ->join('pemesanans', 'jadwals.id', '=', 'pemesanans.jadwal_id')
-                           ->groupBy('rutes.id')
-                           ->orderByDesc('pemesanan_count')
-                           ->limit(5)
-                           ->get();
-                           
-        // Tren pemesanan 7 hari terakhir
-        $trenPemesanan = collect();
-        for ($i = 6; $i >= 0; $i--) {
-            $date = Carbon::today()->subDays($i);
-            $count = Pemesanan::whereDate('created_at', $date)->count();
-            $trenPemesanan->push([
-                'tanggal' => $date->format('d M'),
-                'jumlah'  => $count
-            ]);
+        // Fill tanggal yang kosong dengan 0
+        $labels = [];
+        $data = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $date = now()->subDays($i)->toDateString();
+            $labels[] = date('d/m', strtotime($date));
+            $data[] = $trenPemesanan[$date]->total ?? 0;
         }
 
-        return view('dashboard.index', compact(
-            'totalPemesananHariIni',
-            'totalPemesananBulanIni',
-            'pendapatanBulanIni',
-            'jadwalHariIni',
-            'rutePopuler',
-            'trenPemesanan'
-        ));
+        // 5 rute terpopuler
+        $rutePopuler = Rute::withCount(['jadwals as total_pemesanan' => function($q) {
+            $q->join('pemesanans','pemesanans.jadwal_id','=','jadwals.id')
+              ->where('pemesanans.status','!=','dibatalkan');
+        }])->orderByDesc('total_pemesanan')->take(5)->get();
+
+        $maxPopuler = $rutePopuler->max('total_pemesanan') ?: 1;
+
+        // Jadwal hari ini
+        $jadwalHariIni = Jadwal::with(['rute','armada'])
+            ->whereDate('tanggal_berangkat', today())
+            ->orderBy('jam_berangkat')->get();
+
+        return view('dashboard.index', compact('stats', 'labels', 'data', 'rutePopuler', 'jadwalHariIni', 'maxPopuler'));
     }
 }

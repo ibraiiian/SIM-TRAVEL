@@ -109,26 +109,40 @@
             </a>
 
             <!-- Jadwal Perjalanan (semua role) -->
-            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('jadwal.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
+            <a href="{{ route('jadwal.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('jadwal.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
                 <span class="material-symbols-outlined">calendar_month</span>
                 <span class="font-medium text-sm">Jadwal Perjalanan</span>
             </a>
 
             <!-- Pemesanan (semua role) -->
-            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('pemesanan.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
-                <span class="material-symbols-outlined">book_online</span>
-                <span class="font-medium text-sm">Pemesanan</span>
+            <a href="{{ route('pemesanan.index') }}" class="flex items-center justify-between px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('pemesanan.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined">book_online</span>
+                    <span class="font-medium text-sm">Pemesanan</span>
+                </div>
+                @php
+                    $pendingQuery = \App\Models\Pemesanan::where('status', 'menunggu_pembayaran');
+                    if(auth()->check() && !auth()->user()->hasRole(['super_admin', 'admin_operasional'])) {
+                        $pendingQuery->where('user_id', auth()->id());
+                    }
+                    $pendingCount = auth()->check() ? $pendingQuery->count() : 0;
+                @endphp
+                @if($pendingCount > 0)
+                <span class="bg-error text-on-error min-w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-bold px-1 shadow-sm">
+                    {{ $pendingCount }}
+                </span>
+                @endif
             </a>
 
             @hasanyrole('super_admin|admin_operasional')
             <!-- Rute (admin saja) -->
-            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('rute.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
+            <a href="{{ route('rute.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('rute.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
                 <span class="material-symbols-outlined">route</span>
                 <span class="font-medium text-sm">Rute</span>
             </a>
 
             <!-- Armada (admin saja) -->
-            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('armada.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
+            <a href="{{ route('armada.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('armada.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
                 <span class="material-symbols-outlined">directions_bus</span>
                 <span class="font-medium text-sm">Armada</span>
             </a>
