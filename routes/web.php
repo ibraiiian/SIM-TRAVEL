@@ -43,7 +43,7 @@ Route::middleware('auth')->group(function () {
 
     // Route khusus Super Admin
     Route::middleware('role:super_admin')->group(function () {
-        // Route Kelola User akan diletakkan di sini
+        Route::resource('user', App\Http\Controllers\UserController::class)->except(['show']);
     });
 });
 
