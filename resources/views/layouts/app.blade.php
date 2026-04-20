@@ -102,23 +102,33 @@
 
         <!-- Navigation Menu -->
         <nav class="flex-1 w-full px-4 space-y-2 overflow-y-auto">
-            <!-- Dashboard (semua role) -->
+            @hasanyrole('super_admin|admin_operasional')
+            <!-- Dashboard (admin only) -->
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('dashboard') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
                 <span class="material-symbols-outlined">dashboard</span>
                 <span class="font-medium text-sm">Dashboard</span>
             </a>
+            @endhasanyrole
 
-            <!-- Jadwal Perjalanan (semua role) -->
+            @hasanyrole('super_admin|admin_operasional')
+            <!-- Jadwal Perjalanan (admin view) -->
             <a href="{{ route('jadwal.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('jadwal.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
                 <span class="material-symbols-outlined">calendar_month</span>
                 <span class="font-medium text-sm">Jadwal Perjalanan</span>
             </a>
+            @else
+            <!-- Cari Jadwal (pelanggan view) -->
+            <a href="{{ route('pemesanan.cari') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('pemesanan.cari') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
+                <span class="material-symbols-outlined">search</span>
+                <span class="font-medium text-sm">Cari Jadwal</span>
+            </a>
+            @endhasanyrole
 
             <!-- Pemesanan (semua role) -->
             <a href="{{ route('pemesanan.index') }}" class="flex items-center justify-between px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('pemesanan.*') ? 'bg-primary border border-primary/20 text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
                 <div class="flex items-center gap-3">
                     <span class="material-symbols-outlined">book_online</span>
-                    <span class="font-medium text-sm">Pemesanan</span>
+                    <span class="font-medium text-sm">{{ auth()->user()->hasRole(['super_admin', 'admin_operasional']) ? 'Pemesanan' : 'Pemesanan Saya' }}</span>
                 </div>
                 @php
                     $pendingQuery = \App\Models\Pemesanan::where('status', 'menunggu_pembayaran');

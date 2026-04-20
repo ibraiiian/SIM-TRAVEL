@@ -13,6 +13,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        // Pelanggan tidak perlu lihat dashboard admin → redirect ke pencarian jadwal
+        if (!auth()->user()->hasRole(['super_admin', 'admin_operasional'])) {
+            return redirect()->route('pemesanan.cari');
+        }
+
         $stats = [
             'pemesanan_hari_ini' => Pemesanan::whereDate('created_at', today())->count(),
             'pemesanan_bulan_ini' => Pemesanan::whereMonth('created_at', now()->month)->count(),
