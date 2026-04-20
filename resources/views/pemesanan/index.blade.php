@@ -164,7 +164,7 @@
                                         @endphp
                                         <span class="text-[11px] font-medium flex items-center {{ $isExpired ? 'text-red-600' : 'text-amber-600' }}">
                                             <span class="material-symbols-outlined text-[12px] mr-0.5">timer</span>
-                                            {{ $isExpired ? 'Waktu habis' : 'Sisa ' . $batas->diffForHumans(['parts' => 2, 'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]) }}
+                                            {{ $isExpired ? 'Waktu habis' : 'Sisa ' . $batas->diffForHumans(['parts' => 2, 'syntax' => \Carbon\Carbon::DIFF_ABSOLUTE]) }}
                                         </span>
                                     @endif
                                 </div>

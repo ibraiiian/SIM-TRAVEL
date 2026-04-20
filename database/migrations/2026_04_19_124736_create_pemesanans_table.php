@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('no_booking', 25)->unique();
             $table->tinyInteger('jumlah_penumpang');
             $table->decimal('total_harga', 14, 0);
-            $table->enum('status', ['menunggu', 'terkonfirmasi', 'dibatalkan', 'selesai'])->default('menunggu');
+            $table->enum('status', ['menunggu', 'menunggu_pembayaran', 'terkonfirmasi', 'lunas', 'dibatalkan', 'selesai'])->default('menunggu_pembayaran');
             $table->text('catatan_pembatalan')->nullable();
             $table->dateTime('batas_bayar')->nullable();
             $table->timestamps();
