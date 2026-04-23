@@ -87,6 +87,14 @@
         .hero-gradient {
             background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);
         }
+        /* Override Tailwind forms plugin default select arrow */
+        select.appearance-none,
+        select[class*="appearance-none"] {
+            background-image: none !important;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
