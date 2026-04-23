@@ -87,45 +87,69 @@
                 </div>
             </div>
 
-            <div class="relative w-full max-w-sm mx-auto bg-surface-container-low rounded-3xl p-10 border border-surface-variant/50 overflow-hidden">
+            <div class="relative w-full max-w-sm mx-auto bg-surface-container-low rounded-3xl p-8 border border-surface-variant/50 overflow-hidden">
                 <!-- Driver Area Decoration -->
-                <div class="absolute top-0 inset-x-0 h-16 bg-surface-container-high/50 rounded-t-3xl flex items-center justify-center border-b border-surface-variant/30">
+                <div class="absolute top-0 inset-x-0 h-14 bg-surface-container-high/50 rounded-t-3xl flex items-center justify-center border-b border-surface-variant/30">
                     <span class="text-[10px] uppercase tracking-widest font-black text-on-surface-variant/40">Area Pengemudi</span>
                 </div>
                 
-                <div class="mt-12 mb-6 text-center">
+                <div class="mt-10 mb-4 text-center">
                     <span class="text-[10px] font-black tracking-widest text-on-surface-variant/30 uppercase">DEPAN</span>
                 </div>
                 
-                <div class="seat-grid mx-auto">
-                    <!-- Seat Matrix Render -->
-                    @php
-                        $kursis = $armada->kursis->sortBy(function($k) {
-                            preg_match('/(\D+)(\d+)/', $k->nomor_kursi, $matches);
-                            if(count($matches) === 3) {
-                                return [(int)$matches[2], $matches[1]];
-                            }
-                            return [0, $k->nomor_kursi];
-                        });
-                        $counter = 0;
-                    @endphp
+                @php
+                    // Parse kursi into structured rows: group by row number
+                    $seatsByRow = [];
+                    foreach($armada->kursis as $kursi) {
+                        preg_match('/([A-Z])(\d+)/', $kursi->nomor_kursi, $m);
+                        if(count($m) === 3) {
+                            $col = $m[1]; // A, B, C, D
+                            $row = (int)$m[2]; // 1, 2, 3...
+                            $seatsByRow[$row][$col] = $kursi;
+                        }
+                    }
+                    ksort($seatsByRow);
+                    $columns = ['A', 'B', 'C', 'D']; // Left window, Left aisle, Right aisle, Right window
+                @endphp
 
-                    @foreach($kursis as $kursi)
-                        @php
-                            if($counter > 0 && $counter % 4 == 2) {
-                                echo '<div></div>'; // Spacer for aisle
-                            }
-                        @endphp
-                        
-                        <div class="w-11 h-11 bg-surface border border-primary-container rounded-lg flex items-center justify-center text-[11px] font-bold text-primary-container" title="Tipe: {{ ucfirst($kursi->tipe) }}">
-                            {{ $kursi->nomor_kursi }}
+                <div class="space-y-3 mx-auto" style="max-width: 220px;">
+                    @foreach($seatsByRow as $rowNum => $seats)
+                    <div class="flex items-center justify-center gap-0">
+                        {{-- Left pair (A, B) --}}
+                        <div class="flex gap-2">
+                            @foreach(['A', 'B'] as $col)
+                                @if(isset($seats[$col]))
+                                <div class="w-11 h-11 bg-surface border-2 border-primary-container/60 rounded-lg flex items-center justify-center text-[11px] font-bold text-primary-container shadow-sm hover:bg-primary-fixed hover:border-primary transition-all cursor-default" title="Kursi {{ $seats[$col]->nomor_kursi }} — {{ ucfirst($seats[$col]->tipe) }}">
+                                    {{ $seats[$col]->nomor_kursi }}
+                                </div>
+                                @else
+                                <div class="w-11 h-11"></div>
+                                @endif
+                            @endforeach
                         </div>
-                        
-                        @php $counter++; @endphp
+
+                        {{-- Aisle --}}
+                        <div class="w-8 flex items-center justify-center">
+                            <div class="w-px h-8 bg-surface-variant/50"></div>
+                        </div>
+
+                        {{-- Right pair (C, D) --}}
+                        <div class="flex gap-2">
+                            @foreach(['C', 'D'] as $col)
+                                @if(isset($seats[$col]))
+                                <div class="w-11 h-11 bg-surface border-2 border-primary-container/60 rounded-lg flex items-center justify-center text-[11px] font-bold text-primary-container shadow-sm hover:bg-primary-fixed hover:border-primary transition-all cursor-default" title="Kursi {{ $seats[$col]->nomor_kursi }} — {{ ucfirst($seats[$col]->tipe) }}">
+                                    {{ $seats[$col]->nomor_kursi }}
+                                </div>
+                                @else
+                                <div class="w-11 h-11"></div>
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
                     @endforeach
                 </div>
                 
-                <div class="mt-8 text-center">
+                <div class="mt-6 text-center">
                     <span class="text-[10px] font-black tracking-widest text-on-surface-variant/30 uppercase">BELAKANG</span>
                 </div>
             </div>
