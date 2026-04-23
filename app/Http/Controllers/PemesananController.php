@@ -307,6 +307,32 @@ class PemesananController extends Controller
         }
     }
 
+    public function selesai($id)
+    {
+        $pemesanan = Pemesanan::findOrFail($id);
+
+        // Hanya pemesanan terkonfirmasi yang bisa diselesaikan
+        if ($pemesanan->status !== 'terkonfirmasi') {
+            return redirect()->back()->with('error',
+                'Hanya pemesanan terkonfirmasi yang bisa ditandai selesai.');
+        }
+
+        $pemesanan->update(['status' => 'selesai']);
+
+        // Cek apakah semua pemesanan terkonfirmasi di jadwal ini sudah selesai
+        // Jika iya, update juga status jadwalnya
+        $masihAda = Pemesanan::where('jadwal_id', $pemesanan->jadwal_id)
+            ->where('status', 'terkonfirmasi')
+            ->exists();
+
+        if (!$masihAda) {
+            $pemesanan->jadwal->update(['status' => 'selesai']);
+        }
+
+        return redirect()->back()->with('success',
+            'Pemesanan berhasil ditandai selesai.');
+    }
+
     public function tiket(Pemesanan $pemesanan)
     {
         // Auth check: Is own booking or is admin?
