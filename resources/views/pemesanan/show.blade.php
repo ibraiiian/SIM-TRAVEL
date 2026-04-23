@@ -64,7 +64,7 @@
                 <span class="text-xs font-medium text-center">Menunggu<br>Pembayaran</span>
             </div>
 
-            <div class="absolute left-1/4 right-1/2 top-1/2 h-1 -translate-y-1/2 z-0 {{ in_array($pemesanan->status, ['terkonfirmasi', 'selesai', 'lunas']) ? 'bg-primary' : 'bg-transparent' }}"></div>
+            <div class="absolute left-12 right-1/2 top-1/2 h-1 -translate-y-1/2 z-0 {{ in_array($pemesanan->status, ['terkonfirmasi', 'selesai', 'lunas']) ? 'bg-primary' : 'bg-transparent' }}"></div>
 
             <!-- Step 2: Terkonfirmasi -->
             <div class="flex flex-col items-center relative z-10 w-24">
@@ -74,7 +74,7 @@
                 <span class="text-xs font-medium text-center">Terkonfirmasi</span>
             </div>
 
-            <div class="absolute left-1/2 right-1/4 top-1/2 h-1 -translate-y-1/2 z-0 {{ $pemesanan->status === 'selesai' ? 'bg-primary' : 'bg-transparent' }}"></div>
+            <div class="absolute left-1/2 right-12 top-1/2 h-1 -translate-y-1/2 z-0 {{ $pemesanan->status === 'selesai' ? 'bg-primary' : 'bg-transparent' }}"></div>
 
             <!-- Step 3: Selesai -->
             <div class="flex flex-col items-center relative z-10 w-24">
