@@ -55,6 +55,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('jadwal', App\Http\Controllers\JadwalController::class)->except(['index', 'show']);
         Route::post('jadwal/{jadwal}/duplicate', [App\Http\Controllers\JadwalController::class, 'duplicate'])->name('jadwal.duplicate');
         Route::put('/pemesanan/{pemesanan}/konfirmasi', [App\Http\Controllers\PemesananController::class, 'konfirmasi'])->name('pemesanan.konfirmasi');
+        Route::put('/pemesanan/{pemesanan}/selesai', [App\Http\Controllers\PemesananController::class, 'selesai'])->name('pemesanan.selesai');
+        Route::put('/jadwal/{jadwal}/selesai', [App\Http\Controllers\JadwalController::class, 'selesaiJadwal'])->name('jadwal.selesai');
     });
 
     // Jadwal show HARUS setelah resource agar /jadwal/create tidak tertangkap oleh {jadwal}

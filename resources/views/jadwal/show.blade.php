@@ -27,6 +27,14 @@
             Kembali
         </a>
         @if(auth()->user()->hasRole(['super_admin', 'admin_operasional']) && !in_array($jadwal->status, ['dibatalkan', 'selesai']))
+            <form action="{{ route('jadwal.selesai', $jadwal->id) }}" method="POST" onsubmit="return confirm('Tandai jadwal selesai? Semua pemesanan terkonfirmasi akan ikut diupdate menjadi selesai.');" class="inline-block">
+                @csrf
+                @method('PUT')
+                <button type="submit" class="px-5 py-2.5 rounded-lg font-medium text-sm bg-emerald-700 text-white hover:bg-emerald-800 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm">flag</span>
+                    Tandai Jadwal Selesai
+                </button>
+            </form>
             <form action="{{ route('jadwal.destroy', $jadwal->id) }}" method="POST" onsubmit="return confirm('Batalkan jadwal ini?');" class="inline-block">
                 @csrf
                 @method('DELETE')

@@ -155,4 +155,27 @@ class JadwalController extends Controller
         return redirect()->route('jadwal.edit', $newJadwal->id)
                          ->with('info', 'Jadwal berhasil diduplikasi. Silakan tentukan tanggal keberangkatan.');
     }
+
+    public function selesaiJadwal($id)
+    {
+        $jadwal = Jadwal::findOrFail($id);
+
+        if (!in_array($jadwal->status, ['tersedia', 'penuh', 'terkonfirmasi'])) {
+            return redirect()->back()->with('error',
+                'Jadwal tidak bisa ditandai selesai.');
+        }
+
+        // Update jadwal
+        $jadwal->update(['status' => 'selesai']);
+
+        // Update semua pemesanan terkonfirmasi di jadwal ini
+        $jadwal->pemesanans()
+            ->where('status', 'terkonfirmasi')
+            ->update(['status' => 'selesai']);
+
+        $jumlah = $jadwal->pemesanans()->where('status', 'selesai')->count();
+
+        return redirect()->back()->with('success',
+            "Jadwal selesai. {$jumlah} pemesanan telah diupdate.");
+    }
 }

@@ -243,6 +243,20 @@
                     </div>
                 @endif
 
+                {{-- Tombol Tandai Selesai (Admin Only) --}}
+                @if($pemesanan->status === 'terkonfirmasi' && auth()->user()->hasRole(['super_admin', 'admin_operasional']))
+                    <div class="mb-6 relative z-10">
+                        <form action="{{ route('pemesanan.selesai', $pemesanan->id) }}" method="POST" onsubmit="return confirm('Yakin menandai perjalanan ini selesai?');">
+                            @csrf
+                            @method('PUT')
+                            <button type="submit" class="w-full flex items-center justify-center gap-2 border-2 border-emerald-700 text-emerald-700 px-4 py-2.5 rounded-lg font-medium hover:bg-emerald-50 transition-colors">
+                                <span class="material-symbols-outlined text-sm">flag</span>
+                                Tandai Selesai
+                            </button>
+                        </form>
+                    </div>
+                @endif
+
                 <!-- Admin Konfirmasi Form -->
                 @if(auth()->user()->hasRole(['super_admin', 'admin_operasional']) && $pemesanan->status === 'menunggu_pembayaran')
                     <div class="mb-8 border-b border-surface-container-high pb-6">
