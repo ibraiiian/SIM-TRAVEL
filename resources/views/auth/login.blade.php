@@ -14,9 +14,8 @@
                     Sistem Informasi Pemesanan Travel
                 </p>
 </div>
-<div class="relative z-10 flex items-center gap-4 text-surface-tint opacity-80">
-<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">eco</span>
-<span class="font-headline text-xl tracking-widest">THE SANCTUARY</span>
+<div class="relative z-10 flex items-center justify-start p-4 bg-surface rounded-xl w-max shadow-[0_15px_30px_rgba(0,0,0,0.3)]">
+    <img src="{{ asset('images/logo.jpg') }}" alt="Sinar Gemilang Travel" class="w-56 md:w-72 h-auto object-contain">
 </div>
 </div>
 <!-- Right Panel: Interactive Area (45%) -->
@@ -25,8 +24,7 @@
 <div class="w-full max-w-md bg-surface-container-lowest rounded-xl p-10 shadow-[0_20px_40px_rgba(15,82,56,0.05)] relative mx-auto my-auto">
 <!-- Mobile Header -->
 <div class="md:hidden flex flex-col items-center mb-8">
-<span class="material-symbols-outlined text-4xl text-primary mb-2" style="font-variation-settings: 'FILL' 1;">eco</span>
-<h2 class="font-headline text-2xl text-primary text-center">The Sanctuary</h2>
+<img src="{{ asset('images/logo.jpg') }}" alt="Sinar Gemilang Travel" class="w-56 h-auto object-contain mb-4 mix-blend-darken">
 </div>
 <div class="mb-8">
 <h2 class="font-headline text-3xl text-on-surface mb-2">Masuk ke Akun Anda</h2>

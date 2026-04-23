@@ -103,9 +103,8 @@
     <!-- Sidebar -->
     <aside class="w-64 bg-surface-container-lowest border-r border-surface-variant flex flex-col items-center py-6 h-full flex-shrink-0">
         <!-- Logo -->
-        <div class="flex items-center gap-2 mb-8 px-6 w-full">
-            <span class="material-symbols-outlined text-3xl text-primary" style="font-variation-settings: 'FILL' 1;">eco</span>
-            <span class="font-headline text-xl text-primary">Sinar Gemilang</span>
+        <div class="flex items-center justify-center mb-8 px-6 w-full">
+            <img src="{{ asset('images/logo.jpg') }}" alt="Sinar Gemilang Travel" class="w-48 xl:w-52 h-auto object-contain mix-blend-darken">
         </div>
 
         <!-- Navigation Menu -->
