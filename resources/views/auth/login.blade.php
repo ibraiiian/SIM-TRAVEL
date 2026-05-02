@@ -80,7 +80,7 @@
 </div>
 </div>
 <!-- Glass Help Badge -->
-<div class="absolute bottom-8 right-8 glass-panel px-6 py-3 rounded-full flex items-center gap-3 cursor-pointer hover:bg-surface transition-colors shadow-[0_10px_20px_rgba(15,82,56,0.05)]">
+<div class="absolute bottom-2 right-8 glass-panel px-6 py-3 rounded-full flex items-center gap-3 cursor-pointer hover:bg-surface transition-colors shadow-[0_10px_20px_rgba(15,82,56,0.05)]">
 <span class="material-symbols-outlined text-primary">support_agent</span>
 <span class="text-sm font-medium text-primary">Bantuan</span>
 </div>
