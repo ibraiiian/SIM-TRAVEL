@@ -1,59 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIM Travel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem informasi pemesanan travel antarkota: kelola rute, armada, dan jadwal, lalu pelanggan memesan kursi dan mengunduh tiketnya sendiri.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Pelanggan**
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Daftar, login, dan cari jadwal
+- Pilih kursi per penumpang
+- Lihat status pemesanan dan batas waktu pembayaran 2 jam
+- Unduh tiket PDF setelah pembayaran dikonfirmasi
+- Notifikasi di dalam aplikasi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Admin operasional**
 
-## Learning Laravel
+- Kelola rute, armada, dan jadwal, termasuk menyalin jadwal yang sudah ada
+- Konfirmasi pembayaran secara manual
+- Laporan pemesanan dan pendapatan, dengan ekspor Excel dan PDF
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+**Super admin**
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Semua akses admin operasional
+- Kelola akun pengguna
 
-## Laravel Sponsors
+Saat dua orang memesan kursi yang sama hampir bersamaan, sistem mengunci jadwalnya dulu di database lalu mengecek ulang kursinya, supaya satu kursi tidak terjual dua kali.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Teknologi
 
-### Premium Partners
+- Laravel 12, PHP 8.2+
+- Blade, Alpine.js, Tailwind CSS 3, Vite 7
+- Laravel Breeze untuk login, `spatie/laravel-permission` untuk peran
+- `barryvdh/laravel-dompdf` untuk PDF, `maatwebsite/excel` untuk Excel
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Instalasi
 
-## Contributing
+```bash
+git clone https://github.com/ibraiiian/SIM-TRAVEL.git
+cd SIM-TRAVEL
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+`.env.example` memakai SQLite. Kalau mau MySQL, ubah bagian `DB_*` di `.env` dulu. Setelah itu:
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buka http://localhost:8000.
 
-## Security Vulnerabilities
+### Akun contoh
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Seeder membuat tiga akun untuk percobaan. Semuanya memakai password `password`.
 
-## License
+| Peran | Email |
+|---|---|
+| Super admin | `admin@travel.com` |
+| Admin operasional | `operator@travel.com` |
+| Pelanggan | `budi@email.com` |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Jangan jalankan seeder di server asli, atau ganti semua password ini lebih dulu.
+
+### Status jadwal otomatis
+
+Perintah `jadwal:update-status` menandai jadwal yang sudah lewat sebagai selesai dan menyesuaikan status penuh atau tersedia. Penjadwal menjalankannya setiap 30 menit:
+
+```bash
+php artisan schedule:work
+```
+
+Di server, pasang cron berikut:
+
+```cron
+* * * * * cd /path/ke/proyek && php artisan schedule:run >> /dev/null 2>&1
+```
+
+## Test
+
+```bash
+php artisan test
+```
+
+Test yang ada baru mencakup login dan profil. Alur pemesanan belum punya test.
+
+## Dokumen
+
+Kebutuhan lengkapnya ada di [PRD-SIM TRAVEL.MD](PRD-SIM%20TRAVEL.MD).
